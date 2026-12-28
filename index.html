@@ -1,0 +1,288 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>Empreenda Itajaí | Inteligência Comercial</title>
+<link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" crossorigin="">
+<link rel="stylesheet" href="https://unpkg.com/maplibre-gl@4.7.1/dist/maplibre-gl.css" crossorigin="">
+<style>
+:root{--blue:#394c92;--deep:#26386f;--ink:#202b43;--muted:#69758b;--line:#e3e8f1;--bg:#f3f6fa;--white:#fff;--teal:#147e79;--accent:#e9a126;--radius:12px}
+*{box-sizing:border-box}[hidden]{display:none!important}html,body{margin:0;height:100%;font:14px system-ui,-apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif;color:var(--ink);background:var(--bg)}button,input,select{font:inherit}button{cursor:pointer}button:disabled{opacity:.45;cursor:default}button:focus-visible,input:focus-visible,select:focus-visible{outline:3px solid #a2b4fc;outline-offset:2px}button,a,input,select{-webkit-tap-highlight-color:transparent}a{color:var(--blue)}button{border:1px solid var(--line);border-radius:8px;background:white;color:var(--ink);padding:9px 12px}.primary{background:var(--blue);border-color:var(--blue);color:white;font-weight:650}.primary:hover{background:var(--deep)}.ghost:hover{background:#f1f4fc}.icon{width:17px;height:17px;vertical-align:middle;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round;flex:none}
+header{height:76px;background:var(--blue);color:white;display:flex;align-items:center;gap:17px;padding:0 23px;box-shadow:0 2px 8px #25346a22;position:relative;z-index:1000}.brand{display:flex;align-items:center;gap:10px;flex:none}.mark{height:42px;width:42px;border:1px solid #ffffff55;border-radius:11px;background:#ffffff13;display:grid;place-items:center}.mark svg{width:27px;height:27px}.brand strong{font-size:19px;letter-spacing:-.5px;display:block;line-height:1.1}.brand small{font-size:10px;letter-spacing:1.4px;opacity:.86}.head-title{border-left:1px solid #ffffff40;padding-left:18px;min-width:0}.head-title h1{font-size:18px;margin:0 0 2px;letter-spacing:-.3px;font-weight:650}.head-title p{font-size:12px;margin:0;color:#e0e6fa}.head-status{margin-left:auto;display:flex;align-items:center;gap:8px;font-size:12px;white-space:nowrap}.head-status i{display:inline-block;height:8px;width:8px;border-radius:50%;background:#ffc96e}.head-status.ready i{background:#7fe3ba}.head-status.error i{background:#ff9e9e}.header-button{border-color:#ffffff4d;background:#ffffff15;color:white;font-size:12px;white-space:nowrap;display:flex;align-items:center;gap:7px}
+.layout{display:grid;grid-template-columns:306px minmax(0,1fr) 336px;height:100dvh;min-height:500px;gap:1px;background:var(--line)}.pane{background:var(--white);overflow:auto;min-height:0;scrollbar-width:thin;scrollbar-color:#cbd3e5 transparent}.left{padding:20px 17px}.right{padding:20px 17px}.section-title{font-size:15px;letter-spacing:-.2px;margin:0 0 13px;display:flex;align-items:center;gap:8px}.section-title .icon{color:var(--blue)}.field{display:block;margin:0 0 13px}.field span{font-weight:600;font-size:12px;display:block;margin-bottom:6px;color:#47536b}.field input,.field select{width:100%;background:#fff;border:1px solid #d6ddeb;padding:10px 10px;border-radius:8px;color:var(--ink);min-height:40px}.searchbox{position:relative}.searchbox input{padding-left:33px}.searchbox .icon{position:absolute;left:10px;top:12px;color:#7f8ca4}.separator{height:1px;background:var(--line);margin:19px 0}.hint{font-size:12px;color:var(--muted);line-height:1.5;margin:7px 0}.subheading{font-weight:700;color:#3e4b66;font-size:12px;margin:16px 0 8px}.segmented{display:grid;grid-template-columns:repeat(3,1fr);gap:4px;background:#eef1f7;padding:4px;border-radius:9px}.segmented button{padding:9px 4px;font-size:12px;border:none;background:transparent;white-space:nowrap}.segmented button[aria-pressed=true]{background:white;color:var(--blue);font-weight:700;box-shadow:0 1px 4px #142b6120}.radius-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:6px}.radius-grid button{padding:9px 5px;font-size:12px;font-weight:600}.radius-grid button[aria-pressed=true]{border-color:var(--blue);background:#e8edfb;color:var(--blue)}.toggle{display:flex;align-items:center;gap:8px;cursor:pointer;font-size:12px;color:#46536b;margin:12px 0}.toggle input{accent-color:var(--blue);height:16px;width:16px;margin:0}.wide{width:100%;display:flex;align-items:center;justify-content:center;gap:7px}.field-end{display:flex;gap:8px}.field-end button{flex:1;font-size:12px}.badge{background:#ebeffa;color:var(--blue);font-size:11px;font-weight:650;border-radius:20px;padding:4px 8px}.map-area{position:relative;overflow:hidden;isolation:isolate;min-width:0;background:#e8edf2}#map{height:100%;width:100%;background:#e1e7eb;z-index:1}.map-toolbar{position:absolute;top:13px;left:13px;right:13px;z-index:500;display:flex;justify-content:space-between;align-items:flex-start;gap:10px;pointer-events:none}.map-toolbar>*{pointer-events:auto}.map-pill{background:white;box-shadow:0 2px 12px #172d4722;border-radius:9px;padding:10px 13px;display:flex;align-items:center;gap:8px;color:#45526d;font-size:12px;font-weight:600;line-height:1.3;max-width:80%}.map-pill .icon{color:var(--blue)}.map-tools{display:flex;gap:8px}.map-tools button{display:grid;place-items:center;width:39px;height:39px;padding:0;box-shadow:0 2px 12px #172d4722;border:0}.map-tools button:hover{background:#ecf0fc}.heat-legend{position:absolute;left:13px;bottom:30px;z-index:500;background:white;padding:12px 13px;width:188px;border-radius:10px;box-shadow:0 2px 12px #172d4725}.heat-legend b{font-size:11px;color:#47536b}.gradient{height:8px;border-radius:8px;margin:8px 0 5px;background:linear-gradient(90deg,#2b72ff,#25d9e5,#74d64b,#f5dd2b,#e83022)}.legend-label{display:flex;justify-content:space-between;color:#6d7890;font-size:10px}.map-note{position:absolute;right:12px;bottom:30px;z-index:500;background:white;border-radius:7px;padding:7px 10px;font-size:11px;color:#46536a;box-shadow:0 2px 12px #172d471c;max-width:50%}.leaflet-control-zoom{border:0!important;box-shadow:0 1px 8px #172d4722!important}.leaflet-control-attribution{font-size:9px!important}.leaflet-popup-content-wrapper{border-radius:10px}.leaflet-popup-content{font-size:13px;line-height:1.45;margin:14px 15px;min-width:190px;max-width:250px}.popup-title{font-size:14px;font-weight:750;color:var(--blue);margin:0 0 4px}.popup-sub{color:var(--muted);margin:0 0 8px}.popup-actions{display:flex;flex-wrap:wrap;gap:7px;margin-top:10px}.popup-actions button{font-size:11px;padding:7px 9px}.popup-actions a{font-size:11px;align-self:center}.center-marker{border:3px solid white;background:var(--blue);box-shadow:0 2px 12px #14235355;border-radius:50%;width:23px!important;height:23px!important;display:grid;place-items:center}.center-marker:after{content:"";height:6px;width:6px;background:white;border-radius:50%}.map-click{cursor:crosshair!important}
+.right-top{display:flex;align-items:center;justify-content:space-between;gap:7px}.right-top .section-title{margin-bottom:0}.scope-description{font-size:12px;color:var(--muted);margin:10px 0 14px;line-height:1.45}.kpis{display:grid;grid-template-columns:1fr 1fr;gap:9px}.kpi{border:1px solid var(--line);border-radius:10px;padding:12px 11px;min-width:0;min-height:78px;background:#fff}.kpi.main{background:#eff2fb;border-color:#dce3f7}.kpi label{font-size:10px;color:#69758b;display:block;min-height:25px;line-height:1.3}.kpi .number{font-size:25px;font-weight:750;color:var(--blue);letter-spacing:-.8px;line-height:1}.kpi small{font-size:10px;color:var(--muted);display:block;margin-top:5px}.bar-section-title{display:flex;align-items:center;justify-content:space-between;gap:6px;margin-bottom:10px}.bar-section-title h3{font-size:13px;margin:0}.small-select{font-size:11px;padding:5px 6px;border:1px solid var(--line);border-radius:6px;color:#4d5970;background:white;max-width:122px}.bars{display:grid;gap:8px}.bar{width:100%;border:none;display:block;text-align:left;padding:4px 1px;border-radius:5px}.bar:hover{background:#f2f5fb}.bar-label{display:flex;justify-content:space-between;gap:10px;font-size:11px;margin-bottom:5px}.bar-label span:first-child{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.bar-label strong{color:#3d4b6c;font-variant-numeric:tabular-nums}.track{height:6px;background:#edf0f6;border-radius:20px;overflow:hidden}.fill{height:100%;background:#788dcc;border-radius:20px}.bar:first-child .fill{background:var(--blue)}.empty{padding:14px 9px;text-align:center;color:var(--muted);border:1px dashed var(--line);border-radius:8px;font-size:12px;line-height:1.4}.result-title{display:flex;justify-content:space-between;align-items:center;margin:0 0 8px}.result-title h3{font-size:13px;margin:0}.cards{display:flex;flex-direction:column;gap:7px}.poi{width:100%;text-align:left;display:flex;align-items:center;gap:10px;border:1px solid var(--line);border-radius:9px;padding:9px;background:#fff}.poi:hover{background:#f4f6fd;border-color:#b6c4e9}.poi-icon{width:29px;height:29px;display:grid;place-items:center;background:#edf1fb;color:var(--blue);border-radius:8px;flex:none}.poi-body{flex:1;min-width:0}.poi-body b{font-size:11px;line-height:1.3;display:block;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.poi-body small{font-size:10px;color:var(--muted);display:block;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;margin-top:4px}.dist{font-size:11px;white-space:nowrap;color:#3d4c75;font-weight:650}.source{font-size:11px;line-height:1.5;color:var(--muted);margin-top:10px}.source a{text-decoration:none}.source a:hover{text-decoration:underline}.loading{position:absolute;inset:0;z-index:800;background:#f1f5faf4;display:flex;align-items:center;justify-content:center;padding:20px}.loading[hidden]{display:none}.load-card{padding:28px;border:1px solid #dce2ef;border-radius:14px;background:white;box-shadow:0 10px 40px #2b3e6c14;max-width:340px;text-align:center;width:100%}.load-card h2{font-size:18px;margin:10px 0 6px}.load-card p{font-size:13px;color:var(--muted);line-height:1.5}.loader{width:34px;height:34px;border-radius:50%;border:3px solid #e3e8f6;border-top-color:var(--blue);margin:auto;animation:spin .8s linear infinite}.load-progress{height:6px;border-radius:12px;background:#ebeff8;overflow:hidden;margin-top:14px}.load-progress>div{height:100%;background:var(--blue);width:0;transition:width .25s}.load-card .primary{margin-top:8px}.load-card.error .loader{display:none}.load-card.error .load-progress{display:none}@keyframes spin{to{transform:rotate(360deg)}}.mobile-filter{display:none}.status-line{display:flex;align-items:center;justify-content:space-between;gap:6px;margin-bottom:14px}.status-line .badge{flex:none}.mini-note{font-size:11px;color:#69758b;line-height:1.45;margin-top:8px}.sr-only{position:absolute;width:1px;height:1px;padding:0;margin:-1px;overflow:hidden;clip:rect(0,0,0,0);white-space:nowrap;border:0}
+@media(max-width:1180px){.layout{grid-template-columns:268px minmax(0,1fr) 302px}.left,.right{padding:16px 13px}.head-title p{display:none}}
+@media(max-width:850px){header{height:66px;padding:0 12px;gap:10px}.brand strong{font-size:16px}.brand small{font-size:9px}.mark{width:34px;height:34px}.mark svg{width:23px;height:23px}.head-title{padding-left:9px}.head-title h1{font-size:13px}.head-status{font-size:10px}.header-button{display:none}.layout{height:auto;min-height:0;display:grid;grid-template-columns:1fr;gap:0;background:#fff}.left{padding:14px;border-bottom:1px solid var(--line);overflow:visible}.right{padding:18px 14px;overflow:visible}.map-area{height:58dvh;min-height:350px;max-height:620px}.mobile-filter{display:flex;align-items:center;justify-content:space-between;width:100%;font-weight:700;color:var(--blue);margin:0;padding:10px 12px}.left .filter-content{display:none;padding-top:16px}.left.expanded .filter-content{display:block}.left .desktop-filter-head{display:none}.kpis{grid-template-columns:repeat(4,1fr)}.kpi{padding:11px 8px}.kpi .number{font-size:21px}.map-toolbar{top:10px;left:10px;right:10px}.map-pill{font-size:11px;padding:9px 10px}.heat-legend{bottom:26px;left:10px;width:156px}.map-note{bottom:26px;right:9px;font-size:10px}.cards{display:grid;grid-template-columns:1fr 1fr}.map-tools{gap:5px}}
+@media(max-width:480px){header{gap:8px}.head-title h1{font-size:12px}.head-status span{max-width:80px;overflow:hidden;text-overflow:ellipsis}.brand strong{font-size:15px}.brand small{font-size:8px}.mark{width:30px;height:30px}.head-title{border:none;padding-left:0}.kpis{grid-template-columns:1fr 1fr}.cards{grid-template-columns:1fr}.map-note{display:none}.map-pill{max-width:75%}.map-tools button{height:35px;width:35px}.map-area{height:53dvh}.leaflet-popup-content{max-width:190px}}
+#map .leaflet-gl-layer{pointer-events:none}#map .maplibregl-canvas{pointer-events:none}.base-status{position:absolute;left:50%;top:58px;transform:translateX(-50%);z-index:500;background:#fff;padding:7px 10px;border-radius:7px;font-size:11px;color:#46536a;box-shadow:0 2px 12px #172d4722;white-space:normal;text-align:center;max-width:80%}
+</style>
+</head>
+<body>
+<svg xmlns="http://www.w3.org/2000/svg" style="position:absolute;width:0;height:0;overflow:hidden" aria-hidden="true"><defs>
+<symbol id="i-filter" viewBox="0 0 24 24"><path d="M4 7h16M7 12h10m-7 5h4"/><circle cx="9" cy="7" r="2" fill="white"/><circle cx="15" cy="12" r="2" fill="white"/></symbol>
+<symbol id="i-search" viewBox="0 0 24 24"><circle cx="10.5" cy="10.5" r="6.5"/><path d="m16 16 4 4"/></symbol>
+<symbol id="i-target" viewBox="0 0 24 24"><circle cx="12" cy="12" r="8"/><circle cx="12" cy="12" r="3"/><path d="M12 2v3m0 14v3M2 12h3m14 0h3"/></symbol>
+<symbol id="i-pin" viewBox="0 0 24 24"><path d="M20 10c0 5-8 11-8 11S4 15 4 10a8 8 0 1 1 16 0Z"/><circle cx="12" cy="10" r="2.5"/></symbol>
+<symbol id="i-bars" viewBox="0 0 24 24"><path d="M4 20h16M7 16v-5m5 5V5m5 11V8"/></symbol>
+<symbol id="i-reset" viewBox="0 0 24 24"><path d="M4 12a8 8 0 1 1 2.5 5.8M4 12V5m0 7h7"/></symbol>
+<symbol id="i-fit" viewBox="0 0 24 24"><path d="M4 9V4h5m6 0h5v5m0 6v5h-5m-6 0H4v-5"/></symbol>
+<symbol id="i-down" viewBox="0 0 24 24"><path d="m6 9 6 6 6-6"/></symbol>
+<symbol id="i-locate" viewBox="0 0 24 24"><path d="m21 3-7 18-4-7-7-4Z"/></symbol>
+<symbol id="i-x" viewBox="0 0 24 24"><path d="m6 6 12 12M6 18 18 6"/></symbol>
+<symbol id="i-shop" viewBox="0 0 24 24"><path d="M3 9h18l-2-5H5L3 9Zm1 0v3a3 3 0 0 0 6 0 3 3 0 0 0 6 0 3 3 0 0 0 5 0V9M5 15v6h14v-6M10 21v-5h4v5"/></symbol>
+</defs></svg>
+<main class="layout">
+<aside class="pane left" id="filterPane">
+<button class="mobile-filter" id="mobileFilter" aria-expanded="false"><span><svg class="icon"><use href="#i-filter"/></svg> Filtros e análise de entorno</span><svg class="icon"><use href="#i-down"/></svg></button>
+<div class="filter-content">
+<div class="desktop-filter-head status-line"><h2 class="section-title" style="margin:0"><svg class="icon"><use href="#i-filter"/></svg> Filtros</h2></div>
+<label class="field"><span>Grupo de atividade</span><select id="group"><option value="">Todos os grupos</option></select></label>
+<label class="field"><span>Categoria</span><select id="category"><option value="">Todas as categorias</option></select></label>
+<label class="field"><span>Bairro</span><select id="neighborhood"><option value="">Todos os bairros</option></select></label>
+<button id="clearFilters" class="wide ghost"><svg class="icon"><use href="#i-reset"/></svg> Limpar filtros</button>
+<div class="separator"></div>
+<h2 class="section-title"><svg class="icon"><use href="#i-target"/></svg> Análise de entorno</h2>
+<p class="hint">Clique no mapa para definir o centro da área de análise.</p>
+<button class="primary wide" id="choosePoint"><svg class="icon"><use href="#i-pin"/></svg><span id="chooseText">Selecionar ponto no mapa</span></button>
+<div class="subheading">Raio de análise (linha reta)</div>
+<div class="radius-grid" id="radii" role="group" aria-label="Raio de análise"><button data-radius="250" aria-pressed="false">250 m</button><button data-radius="500" aria-pressed="false">500 m</button><button data-radius="1000" aria-pressed="true">1 km</button><button data-radius="2000" aria-pressed="false">2 km</button><button data-radius="3000" aria-pressed="false">3 km</button><button data-radius="5000" aria-pressed="false">5 km</button></div>
+<label class="toggle"><input type="checkbox" id="localOnly" checked disabled> Mostrar apenas estabelecimentos do entorno</label>
+<div class="field-end"><button id="clearPoint" disabled><svg class="icon"><use href="#i-x"/></svg> Limpar área</button></div>
+
+</div>
+</aside>
+<section class="map-area" aria-label="Mapa de estabelecimentos">
+<div id="map"></div><div id="baseStatus" class="base-status" hidden>Carregando mapa-base municipal…</div>
+<div class="map-toolbar"><div class="map-pill" id="mapTip"><svg class="icon"><use href="#i-target"/></svg><span id="mapTipText">Clique no mapa para analisar o entorno</span></div><div class="map-tools"><button id="fitCity" title="Enquadrar todos os estabelecimentos" aria-label="Enquadrar todos"><svg class="icon"><use href="#i-fit"/></svg></button><button id="locate" title="Usar minha localização" aria-label="Minha localização"><svg class="icon"><use href="#i-locate"/></svg></button></div></div>
+<div class="heat-legend" id="heatLegend" title="Concentração relativa de registros, não de clientes ou faturamento."><b>Concentração de registros</b><div class="gradient"></div><div class="legend-label"><span>Baixa</span><span>Alta</span></div></div>
+<div class="map-note" id="mapNote">Dados em carregamento</div>
+<div class="loading" id="loading"><div class="load-card" id="loadCard"><div class="loader"></div><h2 id="loadTitle">Carregando mapa</h2><p id="loadText">Conectando à base do ArcGIS de Itajaí.</p><div class="load-progress"><div id="progress"></div></div><button class="primary" id="retry" hidden>Tentar novamente</button></div></div>
+</section>
+<aside class="pane right">
+<div class="kpis">
+<div class="kpi main"><label id="countLabel">Registros filtrados</label><div class="number" id="countKpi">—</div></div>
+<div class="kpi"><label id="allLabel">Total na base</label><div class="number" id="allKpi">—</div></div>
+<div class="kpi"><label>Grupos de atividade</label><div class="number" id="groupsKpi">—</div></div>
+<div class="kpi"><label title="Quantidade de registros filtrados dividida pela área circular do raio selecionado">Densidade no entorno</label><div class="number" id="densityKpi">—</div><small>registros/km²</small></div>
+</div>
+<div class="separator"></div>
+<div class="bar-section-title"><h3>Distribuição das atividades</h3><select class="small-select" id="rankBy" aria-label="Agrupar distribuição"><option value="group">Por grupo</option><option value="category">Por categoria</option><option value="neighborhood">Por bairro</option></select></div>
+<div class="bars" id="bars"><div class="empty">Carregando dados...</div></div>
+<p class="mini-note">Clique em uma barra para filtrar o mapa.</p>
+
+
+
+</aside>
+</main>
+<script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js" crossorigin=""></script>
+<script src="https://unpkg.com/leaflet.heat@0.2.0/dist/leaflet-heat.js" crossorigin=""></script>
+<script src="https://unpkg.com/maplibre-gl@4.7.1/dist/maplibre-gl.js" crossorigin=""></script>
+<script src="https://unpkg.com/@maplibre/maplibre-gl-leaflet@0.1.0/leaflet-maplibre-gl.js" crossorigin=""></script>
+<script>
+"use strict";
+const BASE="https://arcgis.itajai.sc.gov.br/server/rest/services/Hosted/google_maps_itajai_dados_view/FeatureServer/0";
+const FIELDS="objectid,grupo,categoria_original,bairro,datas_arquivos";
+const $=id=>document.getElementById(id),fmt=n=>Number(n).toLocaleString("pt-BR"),num1=n=>Number(n).toLocaleString("pt-BR",{maximumFractionDigits:1});
+const clean=(v,fb="")=>v==null||String(v).trim()===""||String(v).trim()==="-"?fb:String(v).trim();
+const compare=(a,b)=>a.localeCompare(b,"pt-BR",{sensitivity:"base"});
+const esc=s=>String(s??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+
+const distFmt=m=>m<1000?fmt(Math.round(m))+" m":num1(m/1000)+" km";
+const state={all:[],filtered:[],local:[],visible:[],radius:1000,center:null,selecting:false,loaded:false,version:0};
+let map,heat,areaLayer,centerLayer;
+const MUNICIPAL="https://arcgis.itajai.sc.gov.br/server/rest/services/";
+const MUNICIPAL_VECTOR=MUNICIPAL+"Hosted/basemap_itajai_urb/VectorTileServer";
+function status(text,cls=""){ $("map").dataset.connection=cls||"loading"; $("map").setAttribute("aria-label",text) }
+function setLoading(show,title="",message="",p=0,error=false){$("loading").hidden=!show;$("loadTitle").textContent=title;$("loadText").textContent=message;$("progress").style.width=Math.min(100,p)+"%";$("loadCard").classList.toggle("error",error);$("retry").hidden=!error}
+function baseNotice(message=""){const el=$("baseStatus");el.textContent=message;el.hidden=!message}
+function addMunicipalFallback(){
+ // If WebGL / vector tiles cannot load, use public municipal map services in transparent images.
+ if(map._municipalFallback)return;
+ map._municipalFallback=true;
+ if(!map.getPane("municipalRasterPane")){map.createPane("municipalRasterPane");map.getPane("municipalRasterPane").style.zIndex=215;map.getPane("municipalRasterPane").style.pointerEvents="none"}
+ const services=["Mancha_ocupação_basemap","Hidrografia_Massa_Dagua","divisão_administrativa","ruas_com_bairros"];
+ const pane=map.getPane("municipalRasterPane");
+ const active=new Map(),pending=new Map();let revision=0,timer;
+ function redraw(){
+  const version=++revision,bounds=map.getBounds(),size=map.getSize();
+  if(size.x<1||size.y<1)return;
+  const sw=L.CRS.EPSG3857.project(bounds.getSouthWest()),ne=L.CRS.EPSG3857.project(bounds.getNorthEast());
+  const scale=Math.min(1,1600/Math.max(size.x,size.y)),w=Math.max(1,Math.round(size.x*scale)),h=Math.max(1,Math.round(size.y*scale));
+  for(const layer of pending.values()){if(map.hasLayer(layer))map.removeLayer(layer)}pending.clear();
+  let successes=0,failures=0;
+  baseNotice("Carregando mapa-base municipal…");
+  for(const [i,service] of services.entries()){
+   const url=MUNICIPAL+encodeURIComponent(service)+"/MapServer/export?"+new URLSearchParams({bbox:[sw.x,sw.y,ne.x,ne.y].join(","),bboxSR:"3857",imageSR:"3857",size:w+","+h,format:"png32",transparent:"true",f:"image",layers:"show:0"});
+   const overlay=L.imageOverlay(url,bounds,{pane:"municipalRasterPane",interactive:false,opacity:0,zIndex:220+i});
+   pending.set(service,overlay);
+   const finish=()=>{if(version!==revision)return;if(successes+failures===services.length)baseNotice(successes?"":"Mapa-base municipal indisponível no momento.")};
+   overlay.once("load",()=>{if(version!==revision){if(map.hasLayer(overlay))map.removeLayer(overlay);return}const old=active.get(service);if(old&&map.hasLayer(old))map.removeLayer(old);overlay.setOpacity(1);if(overlay.setZIndex)overlay.setZIndex(220+i);active.set(service,overlay);pending.delete(service);successes++;finish()});
+   overlay.once("error",()=>{if(version!==revision)return;pending.delete(service);if(map.hasLayer(overlay))map.removeLayer(overlay);failures++;finish()});
+   overlay.addTo(map)
+  }
+ }
+ map.on("moveend resize",()=>{clearTimeout(timer);timer=setTimeout(redraw,240)});
+ redraw();
+}
+async function addMunicipalBasemap(){
+ baseNotice("Carregando mapa-base municipal…");
+ let layer,timeout;
+ const fallback=()=>{clearTimeout(timeout);if(layer){try{if(map.hasLayer(layer))map.removeLayer(layer)}catch(e){console.warn(e);try{layer.getContainer()?.remove()}catch{}}}addMunicipalFallback()};
+ try{
+  if(!window.maplibregl||!L.maplibreGL)throw Error("MapLibre indisponível");
+  const controller=new AbortController(),t=setTimeout(()=>controller.abort(),12000);let response;
+  try{response=await fetch(MUNICIPAL_VECTOR+"/resources/styles/root.json",{signal:controller.signal});if(!response.ok)throw Error("Estilo indisponível");const style=await response.json();
+   if(!style.sources?.esri||!Array.isArray(style.layers))throw Error("Estilo municipal inválido");
+   // The published Esri style uses relative resource URLs: make them explicit for MapLibre.
+   delete style.sources.esri.url;
+   style.sources.esri.tiles=[MUNICIPAL_VECTOR+"/tile/{z}/{y}/{x}.pbf"];
+   style.glyphs=MUNICIPAL_VECTOR+"/resources/fonts/{fontstack}/{range}.pbf";
+   style.sprite=MUNICIPAL_VECTOR+"/resources/sprites/sprite";
+   layer=L.maplibreGL({style,interactive:false,maxZoom:22,renderWorldCopies:false,padding:0.15});layer.addTo(map)
+  }finally{clearTimeout(t)}
+  const gl=layer.getMaplibreMap();
+  let loaded=false;
+  const ready=()=>{loaded=true;clearTimeout(timeout);baseNotice()};
+  if(gl.loaded())ready();else gl.once("load",ready);
+  gl.on("error",e=>{console.warn("Mapa-base municipal:",e.error?.message||e);if(!loaded){/* allow subsequent tile loads; timeout activates raster fallback */}});
+  gl.getCanvas().addEventListener("webglcontextlost",()=>{fallback()},{once:true});
+  if(!loaded)timeout=setTimeout(()=>{if(!loaded)fallback()},15000);
+ }catch(e){console.warn("Usando mapa-base municipal em imagens:",e);fallback()}
+}
+function initMap(){
+ if(!window.L||!L.heatLayer)throw Error("Não foi possível carregar as bibliotecas de mapa. Verifique a conexão com a internet.");
+ map=L.map("map",{zoomControl:false,preferCanvas:true,maxZoom:19}).setView([-26.906,-48.675],12);
+ L.control.zoom({position:"bottomright"}).addTo(map);
+ map.attributionControl.addAttribution("GeoItajaí · Prefeitura de Itajaí");
+ map.createPane("areaPane");map.getPane("areaPane").style.zIndex=390;map.getPane("areaPane").style.pointerEvents="none";
+ heat=L.heatLayer([],{radius:27,blur:25,maxZoom:15,max:5,minOpacity:.3,gradient:{.16:"#2b72ff",.35:"#25d9e5",.52:"#74d64b",.72:"#f5dd2b",1:"#e83022"}}).addTo(map);
+ areaLayer=L.layerGroup().addTo(map);centerLayer=L.layerGroup().addTo(map);
+ map.on("click",e=>{if(state.loaded)selectCenter(e.latlng,true)});
+ window.addEventListener("resize",()=>map.invalidateSize());
+ addMunicipalBasemap();
+}
+async function request(params,attempts=3){
+ const url=BASE+"/query?"+new URLSearchParams(params);
+ let last;
+ for(let i=0;i<attempts;i++){
+  try{const controller=new AbortController();const timer=setTimeout(()=>controller.abort(),35000);let j;
+   try{const r=await fetch(url,{signal:controller.signal,cache:"no-store",credentials:"omit"});if(!r.ok)throw Error("HTTP "+r.status);j=await r.json()}finally{clearTimeout(timer)}
+   if(j.error)throw Error(j.error.message||"Erro do ArcGIS");
+   return j;
+  }catch(e){last=e;if(i+1<attempts)await new Promise(r=>setTimeout(r,500*(i+1)))}
+ }
+ throw last;
+}
+function convert(f){
+ const p=f.properties||{},c=f.geometry?.coordinates;
+ if(!Array.isArray(c)||c.length<2||!Number.isFinite(c[0])||!Number.isFinite(c[1])||Math.abs(c[0])>180||Math.abs(c[1])>90)return null;
+ return {id:p.objectid??f.id,group:clean(p.grupo,"Sem grupo"),category:clean(p.categoria_original,"Sem categoria"),neighborhood:clean(p.bairro,"Não informado"),date:clean(p.datas_arquivos),lat:c[1],lng:c[0]};
+}
+async function loadData(){
+ const version=++state.version; state.loaded=false;status("Conectando");setLoading(true,"Carregando estabelecimentos","Consultando o total de registros.",5);
+ try{
+   if(!map)initMap();
+   const countResponse=await request({where:"1=1",returnCountOnly:"true",f:"json"});
+   const total=countResponse.count;if(!Number.isInteger(total)||total<0)throw Error("A contagem retornada pelo ArcGIS é inválida.");
+   const unique=new Map();let offset=0;
+   while(offset<total){
+     const page=await request({where:"1=1",outFields:FIELDS,returnGeometry:"true",outSR:"4326",orderByFields:"objectid ASC",resultOffset:String(offset),resultRecordCount:"1000",f:"geojson"});
+     if(version!==state.version)return;
+     if(!Array.isArray(page.features)||!page.features.length)throw Error("A consulta paginada retornou uma página vazia.");
+     for(const f of page.features)unique.set(f.properties?.objectid??f.id,f);
+     offset+=page.features.length;
+     setLoading(true,"Carregando estabelecimentos",fmt(unique.size)+" de "+fmt(total)+" registros recebidos.",10+85*Math.min(1,offset/Math.max(1,total)));
+   }
+   if(unique.size!==total)throw Error("O total de registros mudou durante a consulta. Atualize a base novamente.");
+   const valid=Array.from(unique.values()).map(convert).filter(Boolean);
+   state.all=valid;state.loaded=true;
+   state.rawCount=total;state.invalid=total-valid.length;
+   populateFilters();render();
+   if(state.center)fitSelection();else fitBounds(state.all);
+   status(fmt(valid.length)+" registros","ready");setLoading(false);
+
+ }catch(e){if(version!==state.version)return;console.error(e);status("Falha na conexão","error");setLoading(true,"Não foi possível carregar","A camada não respondeu ou a consulta ficou incompleta. "+(e.message||"")+" Verifique a conexão e tente novamente.",0,true)}
+}
+function values(data,key){const m=new Map();for(const p of data)m.set(p[key],(m.get(p[key])||0)+1);return [...m.entries()].sort((a,b)=>compare(a[0],b[0]))}
+function setOptions(el,options,placeholder,preserve=true){
+ const current=preserve?el.value:"";
+ el.replaceChildren(new Option(placeholder,""));
+ for(const [name,count] of options)el.add(new Option(name+" ("+fmt(count)+")",name));
+ if(options.some(x=>x[0]===current))el.value=current;
+}
+function populateFilters(){
+ setOptions($("group"),values(state.all,"group"),"Todos os grupos");
+ setOptions($("neighborhood"),values(state.all,"neighborhood"),"Todos os bairros");
+ populateCategories();
+}
+function populateCategories(){
+ const g=$("group").value;setOptions($("category"),values(g?state.all.filter(p=>p.group===g):state.all,"category"),"Todas as categorias");
+}
+function applyFilters(){
+ const g=$("group").value,c=$("category").value,b=$("neighborhood").value;
+ state.filtered=state.all.filter(p=>(!g||p.group===g)&&(!c||p.category===c)&&(!b||p.neighborhood===b));
+ if(state.center){
+   let allCount=0;
+   for(const p of state.all){p.distance=map.distance(state.center,[p.lat,p.lng]);if(p.distance<=state.radius)allCount++}
+   state.local=state.filtered.filter(p=>p.distance<=state.radius);state.localTotal=allCount;
+ }else{state.local=state.filtered;state.localTotal=state.all.length}
+ state.visible=state.center&&$("localOnly").checked?state.local:state.filtered;
+}
+function fitBounds(items){
+ if(!map||!items.length)return;
+ const bounds=L.latLngBounds(items.map(p=>[p.lat,p.lng]));map.fitBounds(bounds,{padding:[35,35],maxZoom:16,animate:false});
+}
+function fitSelection(){if(state.center&&map){const b=L.circle(state.center,{radius:state.radius}).getBounds();map.fitBounds(b,{padding:[36,36],maxZoom:17,animate:false})}}
+function selectCenter(latlng,fit=false){
+ if(!state.loaded)return;
+ state.center=L.latLng(latlng);state.selecting=false;$("localOnly").disabled=false;$("clearPoint").disabled=false;
+ $("chooseText").textContent="Selecionar outro ponto";map.getContainer().classList.remove("map-click");map.closePopup();
+ drawArea();render();if(fit)fitSelection();
+}
+function clearCenter(){
+ state.center=null;state.selecting=false;map.getContainer().classList.remove("map-click");$("chooseText").textContent="Selecionar ponto no mapa";
+ $("localOnly").disabled=true;$("clearPoint").disabled=true;drawArea();render();fitBounds(state.filtered.length?state.filtered:state.all)
+}
+function drawArea(){
+ areaLayer.clearLayers();centerLayer.clearLayers();if(!state.center)return;
+ L.circle(state.center,{pane:"areaPane",radius:state.radius,color:"#394c92",weight:2,dashArray:"6 5",fillColor:"#5269b8",fillOpacity:.07,interactive:false}).addTo(areaLayer);
+ L.marker(state.center,{icon:L.divIcon({className:"center-marker",iconSize:[23,23],iconAnchor:[11.5,11.5]}),draggable:true,zIndexOffset:1000,title:"Arraste para mover o centro da análise"}).addTo(centerLayer).on("dragend",e=>selectCenter(e.target.getLatLng(),false));
+}
+function renderMap(){
+ heat.setLatLngs(state.visible.map(p=>[p.lat,p.lng,1]));
+ $("mapNote").textContent=fmt(state.visible.length)+" registros no mapa";
+ $("mapTipText").textContent=state.selecting?"Clique no mapa para definir o ponto":state.center?"Entorno de "+distFmt(state.radius)+" · arraste o ponto para mover":"Clique no mapa para analisar o entorno";
+}
+function renderStats(){
+ const local=state.local;
+ $("countLabel").textContent=state.center?"Registros filtrados no raio":"Registros filtrados";
+ $("allLabel").textContent=state.center?"Todos os registros no raio":"Total na base";
+ $("countKpi").textContent=fmt(local.length);$("allKpi").textContent=fmt(state.localTotal);$("groupsKpi").textContent=fmt(new Set(local.map(p=>p.group)).size);
+ $("densityKpi").textContent=state.center?num1(local.length/(Math.PI*(state.radius/1000)**2)):"—";
+}
+function renderBars(){
+ const key=$("rankBy").value,rank=values(state.local,key).sort((a,b)=>b[1]-a[1]||compare(a[0],b[0])).slice(0,10),max=rank[0]?.[1]||1;
+ $("bars").replaceChildren();
+ if(!rank.length){$("bars").innerHTML='<div class="empty">Nenhum estabelecimento corresponde aos filtros nesta área.</div>';return}
+ for(const [label,count] of rank){
+   const b=document.createElement("button");b.className="bar";b.title="Filtrar por "+label;b.innerHTML='<div class="bar-label"><span>'+esc(label)+'</span><strong>'+fmt(count)+'</strong></div><div class="track"><div class="fill" style="width:'+(100*count/max)+'%"></div></div>';
+   b.onclick=()=>{if(key==="group"){$("group").value=label;populateCategories()}else if(key==="category")$("category").value=label;else $("neighborhood").value=label;onFilter()};$("bars").append(b)
+ }
+}
+function render(){if(!state.loaded)return;applyFilters();renderMap();renderStats();renderBars()}
+function onFilter(){render();if(!state.center)fitBounds(state.filtered)}
+$("group").addEventListener("change",()=>{populateCategories();onFilter()});$("category").addEventListener("change",onFilter);$("neighborhood").addEventListener("change",onFilter);
+$("clearFilters").onclick=()=>{$("group").value="";$("neighborhood").value="";populateCategories();$("category").value="";onFilter()};
+$("choosePoint").onclick=()=>{if(!state.loaded)return;state.selecting=true;map.getContainer().classList.add("map-click");$("chooseText").textContent="Clique no mapa…";$("mapTipText").textContent="Clique no mapa para definir o ponto";if(innerWidth<=850)$("map").scrollIntoView({behavior:"smooth",block:"center"})};
+$("radii").onclick=e=>{const b=e.target.closest("button[data-radius]");if(!b)return;state.radius=Number(b.dataset.radius);for(const x of $("radii").querySelectorAll("button"))x.setAttribute("aria-pressed",String(x===b));if(state.center){drawArea();render();fitSelection()}};
+$("localOnly").onchange=()=>{if(state.loaded){applyFilters();renderMap()}};$("clearPoint").onclick=clearCenter;
+$("rankBy").onchange=()=>state.loaded&&renderBars();
+$("fitCity").onclick=()=>{if(state.loaded)fitBounds(state.all)};
+$("locate").onclick=()=>{if(!state.loaded)return;if(!navigator.geolocation){$("mapTipText").textContent="Geolocalização indisponível";return}$("mapTipText").textContent="Obtendo localização…";navigator.geolocation.getCurrentPosition(p=>selectCenter([p.coords.latitude,p.coords.longitude],true),()=>{$("mapTipText").textContent="Localização indisponível. Clique no mapa."},{timeout:10000,enableHighAccuracy:true})};
+$("mobileFilter").onclick=()=>{const expanded=$("filterPane").classList.toggle("expanded");$("mobileFilter").setAttribute("aria-expanded",String(expanded));if(map)setTimeout(()=>map.invalidateSize(),0)};
+$("retry").onclick=loadData;
+loadData();
+</script>
+</body>
+</html>
