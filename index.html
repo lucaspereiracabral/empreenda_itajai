@@ -127,10 +127,25 @@ function addMunicipalFallback(){
 }
 async function addMunicipalBasemap(){
  baseNotice("Carregando mapa-base municipal…");
- let layer,timeout;
- const fallback=()=>{clearTimeout(timeout);if(layer){try{if(map.hasLayer(layer))map.removeLayer(layer)}catch(e){console.warn(e);try{layer.getContainer()?.remove()}catch{}}}addMunicipalFallback()};
+ let layer,timeout,fallingBack=false;
+ const fallback=()=>{
+  if(fallingBack)return;fallingBack=true;clearTimeout(timeout);
+  if(layer){
+   // A failed WebGL initialization may have registered Leaflet event handlers
+   // before the GL map was created. Detach them before any map movement.
+   try{map.off(layer.getEvents(),layer)}catch(e){console.warn(e)}
+   try{if(map.hasLayer(layer))map.removeLayer(layer)}catch(e){console.warn(e);try{layer.getContainer()?.remove()}catch{}}
+  }
+  addMunicipalFallback();
+ };
  try{
-  if(!window.maplibregl||!L.maplibreGL)throw Error("MapLibre indisponível");
+  if(!window.maplibregl||!L.maplibreGL){fallback();return}
+  // Check support before attaching a MapLibre layer, avoiding a partially
+  // initialized layer on devices where WebGL is disabled.
+  let probe=null;
+  try{const c=document.createElement("canvas");probe=c.getContext("webgl2",{failIfMajorPerformanceCaveat:false})||c.getContext("webgl",{failIfMajorPerformanceCaveat:false})}catch{}
+  if(!probe){fallback();return}
+  try{probe.getExtension("WEBGL_lose_context")?.loseContext()}catch{}
   const controller=new AbortController(),t=setTimeout(()=>controller.abort(),12000);let response;
   try{response=await fetch(MUNICIPAL_VECTOR+"/resources/styles/root.json",{signal:controller.signal});if(!response.ok)throw Error("Estilo indisponível");const style=await response.json();
    if(!style.sources?.esri||!Array.isArray(style.layers))throw Error("Estilo municipal inválido");
@@ -139,7 +154,14 @@ async function addMunicipalBasemap(){
    style.sources.esri.tiles=[MUNICIPAL_VECTOR+"/tile/{z}/{y}/{x}.pbf"];
    style.glyphs=MUNICIPAL_VECTOR+"/resources/fonts/{fontstack}/{range}.pbf";
    style.sprite=MUNICIPAL_VECTOR+"/resources/sprites/sprite";
-   layer=L.maplibreGL({style,interactive:false,maxZoom:22,renderWorldCopies:false,padding:0.15});layer.addTo(map)
+   layer=L.maplibreGL({style,interactive:false,maxZoom:22,renderWorldCopies:false,padding:0.15});
+   const originalRemove=layer.onRemove;
+   layer.onRemove=function(leafletMap){
+    // The bridge assumes WebGL succeeded. Clean up safely even if onAdd threw.
+    try{if(this.getMaplibreMap())originalRemove.call(this,leafletMap);else this.getContainer()?.remove()}
+    catch(e){console.warn(e);try{this.getMaplibreMap()?.remove()}catch{};try{this.getContainer()?.remove()}catch{}}
+   };
+   layer.addTo(map)
   }finally{clearTimeout(t)}
   const gl=layer.getMaplibreMap();
   let loaded=false;
@@ -199,8 +221,8 @@ async function loadData(){
    state.all=valid;state.loaded=true;
    state.rawCount=total;state.invalid=total-valid.length;
    populateFilters();render();
-   if(state.center)fitSelection();else fitBounds(state.all);
    status(fmt(valid.length)+" registros","ready");setLoading(false);
+   try{if(state.center)fitSelection();else fitBounds(state.all)}catch(e){console.warn("Falha ao enquadrar mapa-base:",e)}
 
  }catch(e){if(version!==state.version)return;console.error(e);status("Falha na conexão","error");setLoading(true,"Não foi possível carregar","A camada não respondeu ou a consulta ficou incompleta. "+(e.message||"")+" Verifique a conexão e tente novamente.",0,true)}
 }
